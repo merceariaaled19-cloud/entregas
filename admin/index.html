@@ -52,6 +52,12 @@ td,th{border-bottom:1px solid var(--bd);padding:6px 4px;text-align:left}
 .center{text-align:center}
 .hide{display:none}
 a{color:var(--c2)}
+.pfoto{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;object-fit:cover;background:#f2f4f5;border:1px solid var(--bd);overflow:hidden}
+.pfoto.ph{color:#9aa3a8}
+.prod .pinfo{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.fotoprev{display:flex;align-items:center;gap:12px;margin:6px 0 4px}
+.fotobtns{display:flex;flex-wrap:wrap;gap:8px}
+.fotobtns .s{flex:1 1 140px}
 
 body{font-size:15px}
 main{max-width:1200px;padding:18px 22px 40px}
@@ -210,8 +216,13 @@ window.CLIENT_PAGE_PLACEHOLDER = /SEU-SITE\.exemplo/.test(window.CLIENT_PAGE_URL
       var now = new Date().toISOString();
       list.forEach(function (o) { if (!o.id) o.id = DB.uid(); o.atualizadoEm = now; cache[c][o.id] = o; });
       if (online()) {
-        for (var i = 0; i < list.length; i += 500) {
-          var part = list.slice(i, i + 500).map(function (o) { return { col: c, id: o.id, data: o, updated_at: now }; });
+        /* lotes de até 500 registros e ~3 MB (produtos com foto pesam mais) */
+        var i = 0;
+        while (i < list.length) {
+          var part = [], tam = 0;
+          while (i < list.length && part.length < 500 && (tam < 3000000 || !part.length)) {
+            var o = list[i++]; tam += o.foto ? o.foto.length : 0; part.push({ col: c, id: o.id, data: o, updated_at: now });
+          }
           var r = await fetch(base() + '?on_conflict=col,id', {
             method: 'POST', headers: headers({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify(part)
           });
