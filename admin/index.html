@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entregas – Painel Admin</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--c:#0f8a4b;--c2:#0b6b3a;--bg:#f3f5f4;--tx:#1d2420;--mu:#6a746f;--bd:#dfe5e2;--warn:#b7791f;--err:#c0392b}
+body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:16px}
+header{position:sticky;top:0;z-index:5;background:var(--c);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;padding:8px 10px;font-size:14px}
+main{padding:14px;max-width:720px;margin:0 auto;padding-bottom:90px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:16px}
+.mu{color:var(--mu);font-size:14px}
+.sm{font-size:13px}
+label{display:block;font-size:14px;color:var(--mu);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;font-size:16px;background:#fff;color:var(--tx)}
+textarea{min-height:70px}
+button.b{display:block;width:100%;padding:14px;border:0;border-radius:10px;background:var(--c);color:#fff;font-size:16px;font-weight:600;margin-top:12px}
+button.b2{background:#fff;color:var(--c);border:1.5px solid var(--c)}
+button.b3{background:var(--err)}
+button.s{padding:8px 12px;border-radius:8px;border:1px solid var(--bd);background:#fff;font-size:14px;color:var(--tx)}
+button.s.p{background:var(--c);color:#fff;border-color:var(--c)}
+button.s.r{color:var(--err);border-color:#e8b4ad}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.between{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--bd);z-index:6;overflow-x:auto}
+.tabs button{flex:1;min-width:70px;border:0;background:none;padding:10px 4px 12px;font-size:12px;color:var(--mu)}
+.tabs button b{display:block;font-size:20px;margin-bottom:2px}
+.tabs button.on{color:var(--c);font-weight:700}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;font-size:12px;font-weight:600;background:#e7f4ec;color:var(--c2)}
+.tag.w{background:#fdf1dd;color:var(--warn)}
+.tag.e{background:#fbe3e0;color:var(--err)}
+.tag.g{background:#eceff1;color:#555}
+.banner{background:#fff7e0;border:1px solid #f0d58a;color:#7a5a00;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:12px}
+.banner.e{background:#fdecea;border-color:#f3b8b0;color:#8a2a1e}
+.big{font-size:22px;font-weight:700}
+.prod{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.prod:last-child{border-bottom:0}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:34px;height:34px;border-radius:50%;border:1px solid var(--c);background:#fff;color:var(--c);font-size:18px;font-weight:700}
+.qty span{min-width:22px;text-align:center;font-weight:700}
+.cartbar{position:fixed;bottom:62px;left:12px;right:12px;background:var(--c2);color:#fff;border-radius:12px;padding:14px;display:flex;justify-content:space-between;font-weight:700;z-index:7;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.choice{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--bd);border-radius:14px;padding:18px;margin-bottom:12px;font-size:17px}
+.choice b{display:block;font-size:20px;margin-bottom:4px;color:var(--c2)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{border-bottom:1px solid var(--bd);padding:6px 4px;text-align:left}
+.stat{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:24px;color:var(--c2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.center{text-align:center}
+.hide{display:none}
+a{color:var(--c2)}
+
+body{font-size:15px}
+main{max-width:1200px;padding:18px 22px 40px}
+header h1{font-size:19px}
+.list{display:block}
+button,input{font-family:inherit}
+button{cursor:pointer}
+@media (min-width:900px){
+  body{padding-left:200px}
+  header{padding:16px 24px}
+  .tabs{top:0;bottom:0;right:auto;width:200px;flex-direction:column;border-top:0;border-right:1px solid var(--bd);padding-top:64px;overflow:auto}
+  .tabs button{flex:0 0 auto;display:flex;align-items:center;gap:10px;text-align:left;padding:14px 20px;font-size:15px}
+  .tabs button b{display:inline;font-size:18px;margin:0}
+  .tabs button.on{background:#eef3fa;border-right:3px solid var(--c)}
+  .tabs::before{content:"Entregas · Admin";position:absolute;top:0;left:0;right:0;height:56px;line-height:56px;padding-left:20px;background:var(--c2);color:#fff;font-weight:700}
+  .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-items:start}
+  .list .card{margin:0}
+  .grid2{grid-template-columns:repeat(4,1fr)}
+  table{font-size:14px}
+  .cartbar{left:212px;max-width:720px}
+}main>.card:only-of-type{max-width:520px}</style></head><body>
+<script>/* Armazenamento seguro: usa localStorage/sessionStorage quando existem;
+   se o navegador bloquear (ex.: iframe sandbox), guarda só na memória. */
+(function () {
+  function mk(kind) {
+    var real = null;
+    try { real = window[kind]; var t = '__t' + Math.random(); real.setItem(t, '1'); real.removeItem(t); } catch (e) { real = null; }
+    var mem = {};
+    return {
+      ok: !!real,
+      getItem: function (k) { if (real) { try { return real.getItem(k); } catch (e) {} } return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+      setItem: function (k, v) { v = String(v); mem[k] = v; if (real) { try { real.setItem(k, v); } catch (e) {} } },
+      removeItem: function (k) { delete mem[k]; if (real) { try { real.removeItem(k); } catch (e) {} } },
+      clear: function () { mem = {}; if (real) { try { real.clear(); } catch (e) {} } }
+    };
+  }
+  window.SafeLS = mk('localStorage'); window.SafeSS = mk('sessionStorage');
+})();
+</script>
+<script>/* Servidor embutido: os apps e o painel do PC já abrem ONLINE com estes dados.
+   (Chave "publishable" do Supabase: é pública por natureza, pode ficar no app.) */
+window.SERVER_CFG = { url: 'https://nmmibcihpfuqxpiluzrg.supabase.co', key: 'sb_publishable_SpLIreXdMh_bfvCx-OmCMg_tAorqbIH' };
+/* Endereço onde a página do cliente (web-cliente/index.html) fica publicada.
+   O app monta o link de cada loja assim: CLIENT_PAGE_URL + '?loja=' + id.
+   PLACEHOLDER: troque pelo endereço real quando a página for hospedada. */
+window.CLIENT_PAGE_URL = 'https://SEU-SITE.exemplo/entregas/';
+window.CLIENT_PAGE_PLACEHOLDER = /SEU-SITE\.exemplo/.test(window.CLIENT_PAGE_URL);
+</script>
+<script>/* Camada de dados do Entregas App.
+   Online por padrão: Supabase (tabela "registros"), servidor embutido em config.js.
+   Em "Avançado" dá pra trocar o servidor (fica salvo em srv_cfg). Sem internet usa a última cópia salva.
+   Coleção especial "admins": login do painel (e-mail + senha com SHA-256 e salt), nunca vai para o cache geral.
+   Coleções: lojas, produtos, clientes, pedidos, baixas */
+(function () {
+  var COLS = ['lojas', 'produtos', 'clientes', 'pedidos', 'baixas'];
+  var cache = {};
+  var cfg = {};
+
+  function loadCfg() {
+    var c = {};
+    try { c = JSON.parse(SafeLS.getItem('srv_cfg') || '{}'); } catch (e) { c = {}; }
+    if (!c.url || !c.key) c = window.SERVER_CFG || {};
+    return { url: c.url || '', key: c.key || '' };
+  }
+  function online() { return !!(cfg.url && cfg.key); }
+  function headers(extra) {
+    var h = { 'apikey': cfg.key, 'Authorization': 'Bearer ' + cfg.key, 'Content-Type': 'application/json' };
+    for (var k in (extra || {})) h[k] = extra[k];
+    return h;
+  }
+  function base() { return cfg.url.replace(/\/+$/, '') + '/rest/v1/registros'; }
+
+  function localLoad() {
+    COLS.forEach(function (c) {
+      try { cache[c] = JSON.parse(SafeLS.getItem('db_' + c) || '{}'); } catch (e) { cache[c] = {}; }
+    });
+  }
+  function localSave(c) { SafeLS.setItem('db_' + c, JSON.stringify(cache[c] || {})); }
+
+  async function remoteLoad() {
+    var rows = [], off = 0, PG = 1000;
+    while (true) {
+      var r = await fetch(base() + '?select=col,id,data&col=neq.admins&order=col,id&limit=' + PG + '&offset=' + off, { headers: headers() });
+      if (!r.ok) throw new Error('Servidor respondeu ' + r.status + ': ' + (await r.text()).slice(0, 160));
+      var part = await r.json(); rows = rows.concat(part);
+      if (part.length < PG) break; off += part.length;
+    }
+    var n = {}; COLS.forEach(function (c) { n[c] = {}; });
+    rows.forEach(function (x) { if (x.col === 'admins') return; if (!n[x.col]) n[x.col] = {}; n[x.col][x.id] = x.data; });
+    cache = n;
+    try { SafeLS.setItem('db_cache_online', JSON.stringify(cache)); } catch (e) {}
+  }
+
+  var DB = {
+    COLS: COLS,
+    async init() {
+      cfg = loadCfg();
+      if (online()) {
+        try { await remoteLoad(); DB.lastError = null; }
+        catch (e) {
+          DB.lastError = 'Sem conexão com o servidor: ' + e.message;
+          try { cache = JSON.parse(SafeLS.getItem('db_cache_online') || '{}'); } catch (x) { cache = {}; }
+          COLS.forEach(function (c) { if (!cache[c]) cache[c] = {}; });
+        }
+      } else localLoad();
+    },
+    isOnline: online,
+    getCfg: function () { return { url: cfg.url || '', key: cfg.key || '' }; },
+    isPadrao: function () { var d = window.SERVER_CFG || {}; return cfg.url === d.url && cfg.key === d.key; },
+    async setCfg(url, key) {
+      url = (url || '').trim(); key = (key || '').trim();
+      if (url && key) SafeLS.setItem('srv_cfg', JSON.stringify({ url: url, key: key }));
+      else SafeLS.removeItem('srv_cfg');
+      await DB.init();
+    },
+    async testCfg(url, key) {
+      var r = await fetch(url.replace(/\/+$/, '') + '/rest/v1/registros?select=id&limit=1',
+        { headers: { apikey: key, Authorization: 'Bearer ' + key } });
+      if (!r.ok) throw new Error('Erro ' + r.status + ' — confira URL, chave e se a tabela "registros" foi criada.');
+      return true;
+    },
+    async refresh() { await DB.init(); },
+    /* recarrega só algumas coleções (ex.: pedidos), sem baixar todos os produtos de novo */
+    async refreshCols(cols) {
+      if (!online()) return;
+      var rows = [], off = 0, PG = 1000;
+      while (true) {
+        var r = await fetch(base() + '?select=col,id,data&col=in.(' + cols.join(',') + ')&order=col,id&limit=' + PG + '&offset=' + off, { headers: headers() });
+        if (!r.ok) throw new Error('Servidor respondeu ' + r.status);
+        var part = await r.json(); rows = rows.concat(part);
+        if (part.length < PG) break; off += part.length;
+      }
+      cols.forEach(function (c) { cache[c] = {}; });
+      rows.forEach(function (x) { if (cache[x.col]) cache[x.col][x.id] = x.data; });
+      DB.lastError = null;
+    },
+    all: function (c) { var o = cache[c] || {}; return Object.keys(o).map(function (k) { return o[k]; }); },
+    get: function (c, id) { return (cache[c] || {})[id] || null; },
+    find: function (c, fn) { return DB.all(c).filter(fn); },
+    async put(c, obj) {
+      if (!obj.id) obj.id = DB.uid();
+      obj.atualizadoEm = new Date().toISOString();
+      if (!cache[c]) cache[c] = {};
+      cache[c][obj.id] = obj;
+      if (online()) {
+        var r = await fetch(base() + '?on_conflict=col,id', {
+          method: 'POST', headers: headers({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+          body: JSON.stringify([{ col: c, id: obj.id, data: obj, updated_at: obj.atualizadoEm }])
+        });
+        if (!r.ok) throw new Error('Falha ao salvar no servidor (' + r.status + ')');
+      } else localSave(c);
+      return obj;
+    },
+    async putMany(c, list) {
+      if (!cache[c]) cache[c] = {};
+      var now = new Date().toISOString();
+      list.forEach(function (o) { if (!o.id) o.id = DB.uid(); o.atualizadoEm = now; cache[c][o.id] = o; });
+      if (online()) {
+        for (var i = 0; i < list.length; i += 500) {
+          var part = list.slice(i, i + 500).map(function (o) { return { col: c, id: o.id, data: o, updated_at: now }; });
+          var r = await fetch(base() + '?on_conflict=col,id', {
+            method: 'POST', headers: headers({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify(part)
+          });
+          if (!r.ok) throw new Error('Falha ao salvar no servidor (' + r.status + ')');
+        }
+      } else localSave(c);
+    },
+    async del(c, id) {
+      if (cache[c]) delete cache[c][id];
+      if (online()) {
+        var r = await fetch(base() + '?col=eq.' + encodeURIComponent(c) + '&id=eq.' + encodeURIComponent(id), { method: 'DELETE', headers: headers() });
+        if (!r.ok) throw new Error('Falha ao apagar no servidor (' + r.status + ')');
+      } else localSave(c);
+    },
+    /* apaga todos os registros da coleção c com data[campo] === valor (ex.: produtos de uma loja) */
+    async delWhere(c, campo, valor) {
+      if (!campo || valor == null || valor === '') throw new Error('Filtro vazio.');
+      var o = cache[c] || {};
+      Object.keys(o).forEach(function (k) { if (o[k] && o[k][campo] === valor) delete o[k]; });
+      if (online()) {
+        var r = await fetch(base() + '?col=eq.' + encodeURIComponent(c) + '&data->>' + encodeURIComponent(campo) + '=eq.' + encodeURIComponent(valor), { method: 'DELETE', headers: headers() });
+        if (!r.ok) throw new Error('Falha ao apagar no servidor (' + r.status + ')');
+      } else localSave(c);
+    },
+    uid: function () { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); },
+    lastError: null,
+    SQL: "create table if not exists registros (\n  col text not null,\n  id text not null,\n  data jsonb not null,\n  updated_at timestamptz default now(),\n  primary key (col, id)\n);\nalter table registros enable row level security;\ncreate policy \"acesso_app\" on registros for all using (true) with check (true);"
+  };
+
+  /* ---------- utilidades ---------- */
+  var U = {
+    money: function (v) { return 'R$ ' + (Number(v) || 0).toFixed(2).replace('.', ','); },
+    num: function (s) {
+      if (typeof s === 'number') return s;
+      s = String(s == null ? '' : s).trim().replace(/[R$\s]/g, '');
+      if (!s) return 0;
+      if (s.indexOf(',') >= 0 && s.indexOf('.') >= 0) {
+        if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+        else s = s.replace(/,/g, '');
+      } else s = s.replace(',', '.');
+      var n = parseFloat(s); return isNaN(n) ? 0 : n;
+    },
+    km: function (a, b) {
+      if (!a || !b || a.lat == null || b.lat == null) return null;
+      var R = 6371, toR = Math.PI / 180;
+      var dLat = (b.lat - a.lat) * toR, dLng = (b.lng - a.lng) * toR;
+      var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * toR) * Math.cos(b.lat * toR) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+    },
+    /* taxa: {ok, taxa, gratis, motivo} */
+    /* sem coordenadas (dist == null): usa a 1ª faixa como "taxa aproximada" */
+    taxa: function (loja, dist, subtotal, aprox) {
+      var e = loja.entrega || {};
+      if (!e.ativa) return { ok: false, motivo: 'Loja sem entrega no momento' };
+      var faixas = (e.faixas || []).slice().sort(function (a, b) { return a.ate - b.ate; });
+      var f = null;
+      if (dist == null) { f = faixas[0]; aprox = true; if (!f) return { ok: false, motivo: 'Loja sem faixas de entrega' }; }
+      else for (var i = 0; i < faixas.length; i++) if (dist <= faixas[i].ate) { f = faixas[i]; break; }
+      if (!f) return { ok: false, motivo: 'Fora da área de entrega (' + dist.toFixed(1).replace('.', ',') + ' km)' };
+      if (e.gratisAcima > 0 && subtotal >= e.gratisAcima) return { ok: true, taxa: 0, gratis: true, aproximada: !!aprox };
+      return { ok: true, taxa: Number(f.valor) || 0, gratis: false, aproximada: !!aprox };
+    },
+    hash: function (s) {
+      s = 'entregas#' + s; var h1 = 0x811c9dc5, h2 = 5381;
+      for (var i = 0; i < s.length; i++) { h1 ^= s.charCodeAt(i); h1 = Math.imul(h1, 16777619) >>> 0; h2 = ((h2 << 5) + h2 + s.charCodeAt(i)) >>> 0; }
+      return h1.toString(16) + h2.toString(16);
+    },
+    esc: function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
+    fone: function (s) { return String(s || '').replace(/\D/g, ''); },
+    data: function (iso) { var d = new Date(iso); return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); },
+    semAcento: function (s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); },
+    TIPOS: { mercadinho: 'Mercadinho', pet: 'Pet shop', construcao: 'Material de construção' },
+    STATUS: { novo: 'Novo', separando: 'Separando', saiu: 'Saiu para entrega', entregue: 'Entregue', cancelado: 'Cancelado' }
+  };
+
+  /* ---------- login do administrador (coleção "admins" no servidor) ---------- */
+  function hex(bytes) { var h = ''; for (var i = 0; i < bytes.length; i++) h += ('0' + bytes[i].toString(16)).slice(-2); return h; }
+  function utf8(str) {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(str);
+    var s = unescape(encodeURIComponent(str)), a = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a;
+  }
+  /* SHA-256 em JS puro (reserva quando WebCrypto não existe, ex.: página sem HTTPS/iframe) */
+  function sha256js(bytes) {
+    var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var l = bytes.length, nb = ((l + 9 + 63) >> 6) << 6, m = new Uint8Array(nb); m.set(bytes); m[l] = 0x80;
+    var bits = l * 8; m[nb - 4] = (bits >>> 24) & 255; m[nb - 3] = (bits >>> 16) & 255; m[nb - 2] = (bits >>> 8) & 255; m[nb - 1] = bits & 255;
+    m[nb - 5] = Math.floor(l / 0x20000000) & 255;
+    var w = new Array(64);
+    function r(x, n) { return (x >>> n) | (x << (32 - n)); }
+    for (var o = 0; o < nb; o += 64) {
+      for (var t = 0; t < 16; t++) w[t] = (m[o + 4 * t] << 24) | (m[o + 4 * t + 1] << 16) | (m[o + 4 * t + 2] << 8) | m[o + 4 * t + 3];
+      for (t = 16; t < 64; t++) {
+        var s0 = r(w[t - 15], 7) ^ r(w[t - 15], 18) ^ (w[t - 15] >>> 3), s1 = r(w[t - 2], 17) ^ r(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (t = 0; t < 64; t++) {
+        var t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[t] + w[t]) | 0;
+        var t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    var out = new Uint8Array(32);
+    for (var i = 0; i < 8; i++) { out[4 * i] = (H[i] >>> 24) & 255; out[4 * i + 1] = (H[i] >>> 16) & 255; out[4 * i + 2] = (H[i] >>> 8) & 255; out[4 * i + 3] = H[i] & 255; }
+    return out;
+  }
+  async function sha256(str) {
+    var b = utf8(str);
+    try { if (window.crypto && crypto.subtle && crypto.subtle.digest) return hex(new Uint8Array(await crypto.subtle.digest('SHA-256', b))); } catch (e) {}
+    return hex(sha256js(b));
+  }
+  function salt() {
+    var a = new Uint8Array(16);
+    try { crypto.getRandomValues(a); } catch (e) { for (var i = 0; i < 16; i++) a[i] = Math.floor(Math.random() * 256); }
+    return hex(a);
+  }
+  function normEmail(e) { return String(e || '').trim().toLowerCase(); }
+  async function adminRows(email) {
+    var q = base() + '?select=id,data&col=eq.admins' + (email ? '&id=eq.' + encodeURIComponent(email) : '') + '&limit=50';
+    var r = await fetch(q, { headers: headers() });
+    if (!r.ok) throw new Error('Sem conexão com o servidor (' + r.status + ').');
+    return (await r.json()).map(function (x) { return x.data; });
+  }
+  DB.sha256 = sha256; DB._sha256js = function (s) { return hex(sha256js(utf8(s))); };
+  DB.adminExiste = async function () { return (await adminRows()).length > 0; };
+  DB.adminCriar = async function (email, senha) {
+    email = normEmail(email);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('E-mail inválido.');
+    if (String(senha || '').length < 6) throw new Error('A senha precisa de pelo menos 6 caracteres.');
+    if (await DB.adminExiste()) throw new Error('O acesso do administrador já foi criado. Use Entrar.');
+    var sl = salt(), now = new Date().toISOString();
+    var a = { id: email, email: email, salt: sl, hash: await sha256(sl + ':' + senha), alg: 'sha256-salt', criadoEm: now };
+    var r = await fetch(base(), { method: 'POST', headers: headers({ 'Prefer': 'return=minimal' }),
+      body: JSON.stringify([{ col: 'admins', id: email, data: a, updated_at: now }]) });
+    if (!r.ok) throw new Error(r.status === 409 ? 'Esse acesso já existe. Use Entrar.' : 'Falha ao criar acesso (' + r.status + ').');
+    return { email: email, h: a.hash.slice(0, 16) };
+  };
+  DB.adminEntrar = async function (email, senha) {
+    email = normEmail(email);
+    var a = (await adminRows(email))[0];
+    if (!a || (await sha256(a.salt + ':' + senha)) !== a.hash) throw new Error('E-mail ou senha incorretos.');
+    return { email: email, h: a.hash.slice(0, 16) };
+  };
+  /* confere se a sessão salva ainda vale (admin existe e a senha não mudou) */
+  DB.adminSessaoValida = async function (s) {
+    if (!s || !s.email) return false;
+    var a = (await adminRows(normEmail(s.email)))[0];
+    return !!(a && a.hash.slice(0, 16) === s.h);
+  };
+  DB.adminTrocarSenha = async function (email, atual, nova) {
+    email = normEmail(email);
+    if (String(nova || '').length < 6) throw new Error('A nova senha precisa de pelo menos 6 caracteres.');
+    var a = (await adminRows(email))[0];
+    if (!a || (await sha256(a.salt + ':' + atual)) !== a.hash) throw new Error('Senha atual incorreta.');
+    a.salt = salt(); a.hash = await sha256(a.salt + ':' + nova); a.atualizadoEm = new Date().toISOString();
+    var r = await fetch(base() + '?col=eq.admins&id=eq.' + encodeURIComponent(email), { method: 'PATCH', headers: headers({ 'Prefer': 'return=minimal' }),
+      body: JSON.stringify({ data: a, updated_at: a.atualizadoEm }) });
+    if (!r.ok) throw new Error('Falha ao trocar senha (' + r.status + ').');
+    return { email: email, h: a.hash.slice(0, 16) };
+  };
+
+  window.DB = DB; window.U = U;
+})();
+</script>
+<script>/* Endereço por CEP (ViaCEP → BrasilAPI) + coordenadas silenciosas (BrasilAPI → Nominatim → centro do CEP). Sem GPS, sem mapa. */
+(function (root) {
+  var UA = 'EntregasApp/1.1 (app de entregas de lojas locais)';
+  var End = {};
+  var cbs = {}, seq = 0;
+
+  /* GET JSON: no Android usa o HTTP nativo (permite User-Agent e evita CORS do file://); fora dele, fetch. */
+  root.__httpCb = function (id, status, body) {
+    var c = cbs[id]; delete cbs[id]; if (!c) return;
+    if (status >= 200 && status < 300) { try { c.ok(JSON.parse(body)); } catch (e) { c.err(new Error('Resposta inválida')); } }
+    else c.err(new Error(status ? 'HTTP ' + status : (body || 'Sem conexão')));
+  };
+  End.getJson = function (url) {
+    if (typeof root.Android !== 'undefined' && root.Android.httpGet) {
+      return new Promise(function (ok, err) {
+        var id = 'h' + (++seq); cbs[id] = { ok: ok, err: err };
+        root.Android.httpGet(id, url, UA);
+        setTimeout(function () { if (cbs[id]) { delete cbs[id]; err(new Error('Tempo esgotado')); } }, 15000);
+      });
+    }
+    return fetch(url, { headers: { Accept: 'application/json' } }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  };
+
+  End.limpaCep = function (s) { return String(s || '').replace(/\D/g, '').slice(0, 8); };
+  End.formataCep = function (s) { var d = End.limpaCep(s); return d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d; };
+
+  End.parseViaCep = function (j) {
+    if (!j || j.erro === true || j.erro === 'true' || !j.cep) return null;
+    return { cep: End.formataCep(j.cep), rua: j.logradouro || '', bairro: j.bairro || '', cidade: j.localidade || '', uf: (j.uf || '').toUpperCase(), coords: null, fonte: 'viacep' };
+  };
+  End.parseBrasilApi = function (j) {
+    if (!j || !j.cep) return null;
+    var c = j.location && j.location.coordinates, coords = null;
+    if (c && c.latitude != null && c.longitude != null && !isNaN(parseFloat(c.latitude)) && !isNaN(parseFloat(c.longitude)))
+      coords = { lat: parseFloat(c.latitude), lng: parseFloat(c.longitude) };
+    return { cep: End.formataCep(j.cep), rua: j.street || '', bairro: j.neighborhood || '', cidade: j.city || '', uf: (j.state || '').toUpperCase(), coords: coords, fonte: 'brasilapi' };
+  };
+
+  /* Busca o CEP. Resolve com o endereço ou rejeita com {naoEncontrado:true} / {offline:true}. */
+  End.buscarCep = async function (cep) {
+    var d = End.limpaCep(cep);
+    if (d.length !== 8) throw { naoEncontrado: true };
+    var falhaRede = 0, r = null;
+    try { r = End.parseViaCep(await End.getJson('https://viacep.com.br/ws/' + d + '/json/')); } catch (e) { falhaRede++; }
+    var b = null;
+    try { b = End.parseBrasilApi(await End.getJson('https://brasilapi.com.br/api/cep/v2/' + d)); } catch (e) { if (!r) falhaRede++; }
+    if (r) { if (b && b.coords) r.coords = b.coords; return r; }
+    if (b) return b;
+    throw falhaRede >= 2 ? { offline: true } : { naoEncontrado: true };
+  };
+
+  End.texto = function (e) {
+    if (!e) return '';
+    var l1 = [e.rua, e.numero].filter(Boolean).join(', ') + (e.complemento ? ' (' + e.complemento + ')' : '');
+    var l2 = [e.bairro, [e.cidade, e.uf].filter(Boolean).join('/')].filter(Boolean).join(', ');
+    return [l1, l2].filter(Boolean).join(' - ') + (e.cep ? ' · CEP ' + e.cep : '');
+  };
+
+  async function nominatim(q) {
+    var j = await End.getJson('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&' + q);
+    if (j && j[0] && j[0].lat) return { lat: parseFloat(j[0].lat), lng: parseFloat(j[0].lon) };
+    return null;
+  }
+  /* Coordenadas sem mapa: 1) BrasilAPI v2 (location.coordinates); 2) Nominatim pelo endereço completo; 3) centro do CEP. Nunca lança. */
+  End.coordenadas = async function (e, info) {
+    try {
+      if (info && info.coords) return { lat: info.coords.lat, lng: info.coords.lng, fonte: 'brasilapi', aprox: false };
+      var full = [e.rua + (e.numero ? ', ' + e.numero : ''), e.bairro, e.cidade, e.uf, 'Brasil'].filter(Boolean).join(', ');
+      var p = e.rua ? await nominatim('q=' + encodeURIComponent(full)).catch(function () { return null; }) : null;
+      if (p) return { lat: p.lat, lng: p.lng, fonte: 'nominatim', aprox: false };
+      if (e.cep) {
+        p = await nominatim('postalcode=' + encodeURIComponent(e.cep) + '&country=Brazil').catch(function () { return null; });
+        if (!p) {
+          var b = await End.getJson('https://brasilapi.com.br/api/cep/v2/' + End.limpaCep(e.cep)).then(End.parseBrasilApi).catch(function () { return null; });
+          if (b && b.coords) p = b.coords;
+        }
+        if (!p && e.bairro && e.cidade) p = await nominatim('q=' + encodeURIComponent([e.bairro, e.cidade, e.uf, 'Brasil'].join(', '))).catch(function () { return null; });
+        if (p) return { lat: p.lat, lng: p.lng, fonte: 'cep', aprox: true };
+      }
+    } catch (x) { }
+    return null;
+  };
+
+  /* ---------- formulário ---------- */
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  End.formHtml = function (e, enderecoAntigo) {
+    e = e || {};
+    var rua = e.rua || (e.cep ? '' : (enderecoAntigo || ''));
+    return '<div class="endf">' +
+      '<label>CEP</label><input id="e_cep" inputmode="numeric" maxlength="9" placeholder="00000-000" value="' + esc(e.cep || '') + '" oninput="End.onCep(this)">' +
+      '<div id="e_msg" class="sm"></div>' +
+      '<label>Rua</label><input id="e_rua" value="' + esc(rua) + '">' +
+      '<div class="row"><div><label>Número</label><input id="e_num" inputmode="numeric" value="' + esc(e.numero || '') + '"></div>' +
+      '<div><label>Complemento (opcional)</label><input id="e_comp" value="' + esc(e.complemento || '') + '"></div></div>' +
+      '<label>Bairro</label><input id="e_bai" value="' + esc(e.bairro || '') + '">' +
+      '<div class="row"><div style="flex:3"><label>Cidade</label><input id="e_cid" value="' + esc(e.cidade || '') + '"></div>' +
+      '<div style="flex:1"><label>UF</label><input id="e_uf" maxlength="2" style="text-transform:uppercase" value="' + esc(e.uf || '') + '"></div></div></div>';
+  };
+  End.info = null; End.ultimoCep = '';
+  function el(id) { return root.document && root.document.getElementById(id); }
+  function msg(t, erro) { var m = el('e_msg'); if (m) { m.textContent = t || ''; m.style.color = erro ? 'var(--err)' : 'var(--mu)'; } }
+  End.onCep = function (inp) {
+    var f = End.formataCep(inp.value); if (inp.value !== f) inp.value = f;
+    var d = End.limpaCep(f);
+    if (d.length < 8) { msg(''); return Promise.resolve(); }
+    if (d === End.ultimoCep) return Promise.resolve();
+    End.ultimoCep = d; End.info = null; msg('Buscando endereço…');
+    return End.buscarCep(d).then(function (r) {
+      if (End.limpaCep(el('e_cep').value) !== d) return;
+      End.info = r;
+      el('e_rua').value = r.rua; el('e_bai').value = r.bairro; el('e_cid').value = r.cidade; el('e_uf').value = r.uf;
+      msg(r.rua ? 'Endereço preenchido. Digite o número.' : 'CEP geral da cidade: preencha a rua e o bairro.');
+      var n = el('e_num'); if (n && r.rua) n.focus(); else if (el('e_rua')) el('e_rua').focus();
+    }, function (err) {
+      End.ultimoCep = '';
+      msg(err && err.offline ? 'CEP não encontrado (sem conexão). Preencha o endereço manualmente.' : 'CEP não encontrado. Confira o CEP ou preencha o endereço manualmente.', true);
+    });
+  };
+  End.ler = function () {
+    var v = function (id) { var x = el(id); return x ? x.value.trim() : ''; };
+    return { cep: End.formataCep(v('e_cep')), rua: v('e_rua'), numero: v('e_num'), complemento: v('e_comp'), bairro: v('e_bai'), cidade: v('e_cid'), uf: v('e_uf').toUpperCase() };
+  };
+  End.valido = function (e) { return !!(e.rua && e.numero && e.bairro && e.cidade && e.uf.length === 2); };
+  End.mudou = function (a, b) { a = a || {}; b = b || {}; return ['cep', 'rua', 'numero', 'bairro', 'cidade', 'uf'].some(function (k) { return (a[k] || '') !== (b[k] || ''); }); };
+
+  root.End = End;
+  if (typeof module !== 'undefined' && module.exports) module.exports = End;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* Painel admin — Entregas App */
+document.documentElement.style.setProperty('--c', '#1f4e8c');
+document.documentElement.style.setProperty('--c2', '#163a69');
+var S = { stack: [] }, A = {}, V = {};
+var $ = function (id) { return document.getElementById(id); };
+var E = U.esc, NATIVE = typeof Android !== 'undefined';
+var LS = window.SafeLS || localStorage, SS = window.SafeSS || sessionStorage;
+function toast(m) {
+  if (NATIVE) return Android.toast(m);
+  var t = document.createElement('div'); t.className = 'toast'; t.textContent = m;
+  t.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;max-width:90%;box-shadow:0 4px 14px rgba(0,0,0,.3)';
+  document.body.appendChild(t); setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 3500);
+}
+/* Caixa de confirmação dentro da página (não usa confirm(), que pode ser bloqueado) */
+function dlg(msg, okTxt, perigo) {
+  return new Promise(function (res) {
+    var o = document.createElement('div'); o.id = 'dlg';
+    o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px';
+    o.innerHTML = '<div class="card" style="max-width:380px;width:100%;margin:0"><p style="margin:0 0 14px;font-size:16px">' + E(msg) + '</p><div class="row">' +
+      '<button class="s" id="dlg_n">Cancelar</button><button class="s ' + (perigo ? 'r' : 'p') + '" id="dlg_s" style="font-weight:700">' + E(okTxt || 'OK') + '</button></div></div>';
+    document.body.appendChild(o);
+    function fim(v) { if (o.parentNode) o.parentNode.removeChild(o); res(v); }
+    o.querySelector('#dlg_n').onclick = function () { fim(false); };
+    o.querySelector('#dlg_s').onclick = function () { fim(true); };
+  });
+}
+function abrir(url) {
+  if (NATIVE) return Android.abrir(url);
+  if (url.indexOf('geo:') === 0) { var q = url.split('q=')[1] || url.slice(4).split('?')[0]; url = 'https://www.google.com/maps/search/?api=1&query=' + q; }
+  var w = null; try { w = window.open(url, '_blank', 'noopener'); } catch (e) {}
+  if (!w) toast('Abra este link: ' + url);
+}
+function compartilhar(txt) {
+  if (NATIVE) return Android.compartilhar(txt);
+  var ta = document.getElementById('sqltxt'); if (ta) { ta.focus(); ta.select(); }
+  try { if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast('SQL copiado.'); }, function () { toast('Selecionado: use Ctrl+C para copiar.'); }); else toast('Selecionado: use Ctrl+C para copiar.'); }
+  catch (e) { toast('Selecionado: use Ctrl+C para copiar.'); }
+}
+function go(view, params, noPush) { if (!noPush && S.view) S.stack.push({ view: S.view, params: S.params }); S.view = view; S.params = params || {}; render(); window.scrollTo(0, 0); }
+window.voltar = function () { if (S.stack.length) { var p = S.stack.pop(); S.view = p.view; S.params = p.params; render(); return true; } return false; };
+function render() { if (S.view !== 'login' && !S.sessao) { S.view = 'login'; S.params = {}; } (V[S.view] || V.login)(S.params || {}); }
+function page(title, body, tabs, right) {
+  var h = '<header>' + (S.stack.length ? '<button onclick="voltar()">‹</button>' : '') + '<h1>' + E(title) + '</h1>' + (right || '') + '</header><main>';
+  if (DB.lastError) h += '<div class="banner e">' + E(DB.lastError) + '</div>';
+  var ts = [].slice.call(document.querySelectorAll('.toast')); /* mantém o aviso visível depois de redesenhar */
+  document.body.innerHTML = h + body + '</main>' + (tabs ? navTabs(S.view) : '');
+  ts.forEach(function (t) { document.body.appendChild(t); });
+}
+function navTabs(on) {
+  var t = [['pendentes', '⏳', 'Pendentes'], ['lojas', '🏪', 'Lojas'], ['pedidos', '📦', 'Pedidos'], ['servidor', '⚙️', 'Ajustes']];
+  return '<nav class="tabs">' + t.map(function (x) { return '<button class="' + (x[0] === on ? 'on' : '') + '" onclick="S.stack=[];go(\'' + x[0] + '\',{},true)"><b>' + x[1] + '</b>' + x[2] + '</button>'; }).join('') + '</nav>';
+}
+var REF = '<button onclick="A.atualizar()" title="Atualizar">⟳</button><button onclick="A.sair()" title="Sair" style="font-size:14px">Sair</button>';
+A.atualizar = async function () { await DB.refresh(); render(); };
+
+/* Sessão: sempre na memória; também no localStorage quando o navegador deixa (no PC em iframe não deixa). */
+S.sessao = null;
+function lerSessao() { try { return JSON.parse(LS.getItem('admin_sessao') || 'null'); } catch (e) { return null; } }
+function salvarSessao(s) { S.sessao = s; if (s) LS.setItem('admin_sessao', JSON.stringify(s)); else LS.removeItem('admin_sessao'); }
+V.login = function (p) {
+  var novo = p.primeiro;
+  page('Painel admin', '<div class="card"><h3>' + (novo ? 'Criar acesso do administrador' : 'Entrar') + '</h3>' +
+    (novo ? '<p class="mu sm">Primeiro acesso: escolha o e-mail e a senha do administrador. Depois é só entrar com eles em qualquer celular ou PC.</p>' : '') +
+    '<label>E-mail</label><input id="em" type="email" autocomplete="username">' +
+    '<label>Senha</label><input id="s" type="password" autocomplete="' + (novo ? 'new-password' : 'current-password') + '">' +
+    (novo ? '<label>Repita a senha</label><input id="s2" type="password" autocomplete="new-password">' : '') +
+    '<button class="b" id="btEntrar" onclick="A.entrar(' + !!novo + ')">' + (novo ? 'Criar acesso' : 'Entrar') + '</button></div>' +
+    (p.erro ? '<div class="banner e">' + E(p.erro) + '</div><button class="b b2" onclick="A.inicio()">Tentar de novo</button>' : ''));
+  var f = function (ev) { if (ev.key === 'Enter') A.entrar(!!novo); };
+  ['em', 's', 's2'].forEach(function (id) { var el = $(id); if (el) el.onkeydown = f; });
+};
+A.entrar = async function (novo) {
+  var em = $('em').value.trim(), s = $('s').value, bt = $('btEntrar');
+  if (!em || !s) return toast('Preencha e-mail e senha.');
+  if (novo && s !== $('s2').value) return toast('As senhas não conferem.');
+  bt.disabled = true; bt.textContent = 'Aguarde…';
+  try {
+    var ses = novo ? await DB.adminCriar(em, s) : await DB.adminEntrar(em, s);
+    salvarSessao(ses); if (novo) toast('Acesso criado!');
+    await DB.refresh(); S.stack = []; go('pendentes', {}, true);
+  } catch (e) {
+    toast(e.message); bt.disabled = false; bt.textContent = novo ? 'Criar acesso' : 'Entrar';
+    if (/já foi criado|já existe/.test(e.message)) go('login', {}, true);
+  }
+};
+A.sair = function () { salvarSessao(null); S.stack = []; go('login', {}, true); };
+/* decide a tela inicial: criar acesso (sem admin no servidor), entrar, ou direto pro painel */
+A.inicio = async function () {
+  document.body.innerHTML = '<main><p class="mu center" style="margin-top:40vh">Conectando ao servidor…</p></main>';
+  await DB.init();
+  var s = S.sessao || lerSessao();
+  try {
+    if (s && await DB.adminSessaoValida(s)) { S.sessao = s; S.stack = []; return go('pendentes', {}, true); }
+    if (s) salvarSessao(null);
+    var existe = await DB.adminExiste();
+    go('login', { primeiro: !existe }, true);
+  } catch (e) {
+    go('login', { erro: 'Sem conexão com o servidor. Verifique a internet. (' + e.message + ')' }, true);
+  }
+};
+
+function resumo() {
+  var ls = DB.all('lojas'), ps = DB.all('pedidos'), hoje = new Date().toISOString().slice(0, 10);
+  var ph = ps.filter(function (p) { return p.criadoEm.slice(0, 10) === hoje && p.status !== 'cancelado'; });
+  return '<div class="grid2"><div class="stat"><b>' + ls.filter(function (l) { return l.status === 'aprovada'; }).length + '</b>lojas ativas</div>' +
+    '<div class="stat"><b>' + DB.all('clientes').length + '</b>clientes</div><div class="stat"><b>' + ph.length + '</b>pedidos hoje</div>' +
+    '<div class="stat"><b>' + U.money(ph.reduce(function (a, p) { return a + p.total; }, 0)) + '</b>vendido hoje</div></div>';
+}
+function lojaCard(l) {
+  var np = DB.find('produtos', function (p) { return p.lojaId === l.id; }).length, nc = DB.find('clientes', function (c) { return c.lojaId === l.id; }).length;
+  var tag = { pendente: '<span class="tag w">Pendente</span>', aprovada: '<span class="tag">Aprovada</span>', bloqueada: '<span class="tag e">Bloqueada</span>', recusada: '<span class="tag e">Recusada</span>' }[l.status] || '';
+  return '<div class="card"><div class="between"><h3>' + E(l.nome) + '</h3>' + tag + '</div><div class="mu sm">' + U.TIPOS[l.tipo] + ' · ' + E(l.responsavel) + ' · ' + E(l.telefone) + (l.email ? ' · ' + E(l.email) : '') + '</div>' +
+    (l.documento ? '<div class="mu sm">CNPJ/CPF: ' + E(l.documento) + '</div>' : '') + '<div class="sm">' + E(l.endereco) + '</div>' +
+    '<div class="mu sm">' + np + ' produtos · ' + nc + ' clientes · entrega ' + ((l.entrega || {}).ativa ? 'ativa' : 'desligada') + ' · cadastro ' + U.data(l.criadoEm) + '</div>' +
+    '<div class="row" style="margin-top:8px;flex-wrap:wrap">' +
+    (l.status !== 'aprovada' ? '<button class="s p" onclick="A.st(\'' + l.id + '\',\'aprovada\')">✔ Aprovar</button>' : '') +
+    (l.status === 'pendente' ? '<button class="s r" onclick="A.st(\'' + l.id + '\',\'recusada\')">Recusar</button>' : '') +
+    (l.status === 'aprovada' ? '<button class="s r" onclick="A.st(\'' + l.id + '\',\'bloqueada\')">Bloquear</button>' : '') +
+    (l.loc ? '<button class="s" onclick="abrir(\'geo:' + l.loc.lat + ',' + l.loc.lng + '?q=' + l.loc.lat + ',' + l.loc.lng + '\')">🗺️ Mapa</button>' : '') +
+    '<button class="s" onclick="abrir(\'https://wa.me/55' + l.telefone + '\')">WhatsApp</button>' +
+    '<button class="s r" onclick="A.lojaDel(\'' + l.id + '\')">🗑 Excluir loja</button></div></div>';
+}
+/* Excluir loja: apaga a loja, os produtos, os clientes e as baixas de estoque dela; pedidos ficam, marcados "loja excluída" */
+A.lojaDel = async function (id) {
+  var l = DB.get('lojas', id); if (!l) return;
+  if (!(await dlg('Excluir esta loja? Os produtos e os clientes dela também serão apagados. Não dá pra desfazer.', 'Excluir', true))) return;
+  try {
+    await DB.delWhere('produtos', 'lojaId', id);
+    await DB.delWhere('clientes', 'lojaId', id);
+    await DB.delWhere('baixas', 'lojaId', id);
+    await DB.refresh();
+    var now = new Date().toISOString();
+    var ps = DB.find('pedidos', function (p) { return p.lojaId === id && !p.lojaExcluida; });
+    ps.forEach(function (p) { p.lojaExcluida = true; p.lojaExcluidaEm = now; if (!p.lojaNome) p.lojaNome = l.nome; });
+    if (ps.length) await DB.putMany('pedidos', ps);
+    await DB.del('lojas', id);
+    toast('Loja excluída.');
+  } catch (e) { toast(e.message); try { await DB.refresh(); } catch (x) {} }
+  render();
+};
+function lojaExcl(p) { return p.lojaExcluida || !DB.get('lojas', p.lojaId); }
+A.st = async function (id, st) {
+  var nomes = { aprovada: 'Aprovar', recusada: 'Recusar', bloqueada: 'Bloquear' };
+  if (!(await dlg(nomes[st] + ' esta loja?', nomes[st], st !== 'aprovada'))) return;
+  await DB.refresh(); var l = DB.get('lojas', id); if (!l) return;
+  l.status = st; l['status_' + st + 'Em'] = new Date().toISOString();
+  try { await DB.put('lojas', l); toast('Feito.'); } catch (e) { toast(e.message); }
+  render();
+};
+V.pendentes = function () {
+  var ls = DB.find('lojas', function (l) { return l.status === 'pendente'; });
+  page('Pendentes', resumo() + (ls.length ? '' : '<p class="mu center">Nenhum cadastro esperando aprovação.</p>') + '<div class="list">' + ls.map(lojaCard).join('') + '</div>', true, REF);
+};
+function lojaFiltro(f, q) {
+  q = U.semAcento(q || '').toLowerCase().trim(); var qd = q.replace(/\D/g, '');
+  return DB.find('lojas', function (l) {
+    if (f && l.status !== f) return false;
+    if (!q) return true;
+    var t = U.semAcento([l.nome, l.responsavel, l.endereco, l.email, l.documento, U.TIPOS[l.tipo]].join(' ')).toLowerCase();
+    return t.indexOf(q) >= 0 || (qd && (U.fone(l.telefone).indexOf(qd) >= 0 || U.fone(l.documento).indexOf(qd) >= 0));
+  }).sort(function (a, b) { return (a.nome || '').localeCompare(b.nome || ''); });
+}
+function lojaLista(f, q) {
+  var ls = lojaFiltro(f, q), tot = lojaFiltro(f, '').length;
+  return '<p class="mu sm">' + (q ? ls.length + ' de ' + tot : tot) + ' lojas</p><div class="list">' + ls.map(lojaCard).join('') + '</div>' +
+    (ls.length ? '' : '<p class="mu center">' + (q ? 'Nenhuma loja encontrada.' : 'Nenhuma loja.') + '</p>');
+}
+V.lojas = function (p) {
+  var f = p.f || '', q = S.lojaBusca || '';
+  var chips = '<div class="row" style="flex-wrap:wrap;margin-bottom:10px">' + [['', 'Todas'], ['pendente', 'Pendentes'], ['aprovada', 'Aprovadas'], ['bloqueada', 'Bloqueadas'], ['recusada', 'Recusadas']]
+    .map(function (x) { return '<button class="s ' + (f === x[0] ? 'p' : '') + '" style="flex:0 0 auto" onclick="go(\'lojas\',{f:\'' + x[0] + '\'},true)">' + x[1] + '</button>'; }).join('') + '</div>';
+  page('Lojas', '<button class="b" style="margin:0 0 12px" onclick="go(\'lojaNova\')">+ Cadastrar loja</button><input id="lbusca" type="search" placeholder="🔎 Buscar por nome, telefone, endereço ou CNPJ" value="' + E(q) + '" oninput="A.lojaBuscar(this.value)" style="margin-bottom:10px">' +
+    chips + '<div id="llist">' + lojaLista(f, q) + '</div>', true, REF);
+};
+/* Cadastrar loja pelo painel: já entra aprovada; a loja entra no app com o celular (ou e-mail) e a senha definidos aqui */
+V.lojaNova = function () {
+  End.info = null; End.ultimoCep = '';
+  page('Cadastrar loja', '<div class="card"><label>Nome da loja</label><input id="nn">' +
+    '<label>Tipo</label><select id="nt">' + Object.keys(U.TIPOS).map(function (k) { return '<option value="' + k + '">' + U.TIPOS[k] + '</option>'; }).join('') + '</select>' +
+    '<label>Responsável</label><input id="nr"><label>CNPJ ou CPF</label><input id="nd" inputmode="numeric">' +
+    '<label>Celular / WhatsApp (com DDD) — login da loja</label><input id="nf" type="tel"><label>E-mail (opcional, também serve para entrar)</label><input id="ne" type="email">' +
+    '<label>Senha inicial da loja (mín. 4)</label><input id="ns" type="text" autocomplete="off">' +
+    '<h3 style="margin-top:14px">Endereço da loja</h3><p class="mu sm">Digite o CEP: rua, bairro e cidade aparecem sozinhos.</p>' + End.formHtml({}) +
+    '<label><input type="checkbox" id="na" style="width:auto" checked> Já liberar (aprovada)</label>' +
+    '<button class="b" id="bnova" onclick="A.lojaNovaSalvar()">Cadastrar loja</button></div>', false, '');
+};
+A.lojaNovaSalvar = async function () {
+  var l = { nome: $('nn').value.trim(), tipo: $('nt').value, responsavel: $('nr').value.trim(), documento: $('nd').value.trim(), telefone: U.fone($('nf').value),
+    email: $('ne').value.trim().toLowerCase(), senha: $('ns').value, status: $('na').checked ? 'aprovada' : 'pendente', criadoEm: new Date().toISOString(), criadoPor: 'admin',
+    entrega: { ativa: false, faixas: [{ ate: 2, valor: 3 }, { ate: 3, valor: 5 }, { ate: 4, valor: 7 }], gratisAcima: 0, pedidoMinimo: 0, tempo: '30 a 60 min' } };
+  if (l.telefone.length === 13 && l.telefone.indexOf('55') === 0) l.telefone = l.telefone.slice(2);
+  if (!l.nome || !l.responsavel || l.telefone.length < 10 || l.senha.length < 4) return toast('Preencha nome, responsável, celular com DDD e senha (mín. 4).');
+  if (l.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(l.email)) return toast('E-mail inválido.');
+  try { await DB.refresh(); } catch (e) {}
+  if (DB.find('lojas', function (x) { return x.telefone === l.telefone; }).length) return toast('Já existe loja com esse celular.');
+  if (l.email && DB.find('lojas', function (x) { return (x.email || '').toLowerCase() === l.email; }).length) return toast('Já existe loja com esse e-mail.');
+  var e = End.ler();
+  if (!End.valido(e)) return toast('Preencha o CEP, a rua, o número, o bairro, a cidade e a UF.');
+  var b = $('bnova'); if (b) b.disabled = true;
+  try {
+    toast('Conferindo o endereço…');
+    l.end = e; l.endereco = End.texto(e);
+    l.loc = await End.coordenadas(e, End.info && End.limpaCep(End.info.cep) === End.limpaCep(e.cep) ? End.info : null);
+    l.senha = U.hash(l.senha);
+    await DB.put('lojas', l);
+    toast('Loja cadastrada! Ela entra no app Entregas com o celular e a senha.');
+    S.stack = []; go('lojas', {}, true);
+  } catch (x) { if (b) b.disabled = false; toast(x.message); }
+};
+A.lojaBuscar = function (v) { S.lojaBusca = v; var el = $('llist'); if (el) el.innerHTML = lojaLista((S.params || {}).f || '', v); };
+V.pedidos = function () {
+  var ps = DB.all('pedidos').sort(function (a, b) { return b.criadoEm.localeCompare(a.criadoEm); });
+  page('Pedidos', '<p class="mu sm">' + ps.length + ' pedidos no total</p><div class="card"><table><tr><th>Data</th><th>Loja</th><th>Cliente</th><th>Total</th><th>Status</th></tr>' +
+    ps.slice(0, 200).map(function (p) { return '<tr><td>' + U.data(p.criadoEm) + '</td><td>' + E(p.lojaNome) + (lojaExcl(p) ? ' <span class="tag g">loja excluída</span>' : '') + '</td><td>' + (DB.get('clientes', p.clienteId) ? E(p.clienteNome) : E(p.clienteNome || '') + ' <span class="tag g">cliente excluído</span>') + '</td><td>' + U.money(p.total) + '</td><td>' + U.STATUS[p.status] + '</td></tr>'; }).join('') +
+    '</table></div>', true, REF);
+};
+V.servidor = function (p) {
+  var c = DB.getCfg(), ses = S.sessao || {};
+  page('Ajustes', '<div class="card"><h3>Conta do administrador</h3><p class="sm">' + E(ses.email || '') + '</p>' +
+    '<label>Senha atual</label><input id="sa" type="password"><label>Nova senha</label><input id="ns" type="password"><label>Repita a nova senha</label><input id="ns2" type="password">' +
+    '<button class="b b2" onclick="A.trocarSenha()">Trocar senha</button></div>' +
+    '<div class="card"><h3>Servidor: ' + (DB.lastError ? '<span class="tag w">Sem conexão</span>' : '<span class="tag">Online</span>') + '</h3>' +
+    '<p class="mu sm">Os dados ficam no servidor e aparecem em todos os celulares e no PC.</p>' +
+    (p.avancado ? '<label>URL do projeto</label><input id="cu" value="' + E(c.url) + '"><label>Chave pública</label><input id="ck" value="' + E(c.key) + '">' +
+      '<button class="b" onclick="A.salvarCfg()">Testar e salvar</button>' + (DB.isPadrao() ? '' : '<button class="b b2" onclick="A.padraoCfg()">Voltar ao servidor padrão</button>') +
+      '<h3 style="margin-top:14px">SQL da tabela</h3><textarea id="sqltxt" readonly style="min-height:140px;font-size:12px">' + E(DB.SQL) + '</textarea><button class="s" onclick="compartilhar(DB.SQL)">Compartilhar SQL</button>'
+      : '<a href="#" class="mu sm" id="lkAv" onclick="go(\'servidor\',{avancado:1},true);return false">Avançado</a>') + '</div>' +
+    '<button class="b b3" onclick="A.sair()">Sair</button>', true);
+};
+A.salvarCfg = async function () {
+  var u = $('cu').value.trim(), k = $('ck').value.trim(); if (!u || !k) return toast('Preencha URL e chave.');
+  try { await DB.testCfg(u, k); await DB.setCfg(u, k); toast('Servidor salvo.'); A.sair(); A.inicio(); } catch (e) { toast(e.message); }
+};
+A.padraoCfg = async function () { await DB.setCfg('', ''); toast('Servidor padrão.'); A.sair(); A.inicio(); };
+A.trocarSenha = async function () {
+  var n = $('ns').value; if (n !== $('ns2').value) return toast('As senhas não conferem.');
+  try { salvarSessao(await DB.adminTrocarSenha(S.sessao.email, $('sa').value, n)); toast('Senha trocada.'); render(); } catch (e) { toast(e.message); }
+};
+
+(async function () {
+  await A.inicio();
+  setInterval(async function () {
+    if (!S.sessao || S.view === 'login' || S.view === 'servidor') return;
+    if ($('dlg')) return; /* não some com a caixa de confirmação aberta */
+    var antes = DB.find('lojas', function (l) { return l.status === 'pendente'; }).length;
+    try { await DB.refresh(); } catch (e) { return; }
+    var depois = DB.find('lojas', function (l) { return l.status === 'pendente'; }).length;
+    if (depois > antes) { toast('Novo cadastro de loja para aprovar!'); if (NATIVE) Android.alerta(); }
+    var ae = document.activeElement; if (ae && ae.type === 'search') return; /* não atrapalha quem está digitando na busca */
+    var y = window.scrollY; render(); window.scrollTo(0, y);
+  }, 30000);
+})();
+</script>
+</body></html>
