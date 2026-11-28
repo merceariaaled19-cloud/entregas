@@ -52,6 +52,12 @@ td,th{border-bottom:1px solid var(--bd);padding:6px 4px;text-align:left}
 .center{text-align:center}
 .hide{display:none}
 a{color:var(--c2)}
+.pfoto{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;object-fit:cover;background:#f2f4f5;border:1px solid var(--bd);overflow:hidden}
+.pfoto.ph{color:#9aa3a8}
+.prod .pinfo{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.fotoprev{display:flex;align-items:center;gap:12px;margin:6px 0 4px}
+.fotobtns{display:flex;flex-wrap:wrap;gap:8px}
+.fotobtns .s{flex:1 1 140px}
 
 body{font-size:15px}
 main{max-width:1200px;padding:18px 22px 40px}
@@ -210,8 +216,13 @@ window.CLIENT_PAGE_PLACEHOLDER = /SEU-SITE\.exemplo/.test(window.CLIENT_PAGE_URL
       var now = new Date().toISOString();
       list.forEach(function (o) { if (!o.id) o.id = DB.uid(); o.atualizadoEm = now; cache[c][o.id] = o; });
       if (online()) {
-        for (var i = 0; i < list.length; i += 500) {
-          var part = list.slice(i, i + 500).map(function (o) { return { col: c, id: o.id, data: o, updated_at: now }; });
+        /* lotes de até 500 registros e ~3 MB (produtos com foto pesam mais) */
+        var i = 0;
+        while (i < list.length) {
+          var part = [], tam = 0;
+          while (i < list.length && part.length < 500 && (tam < 3000000 || !part.length)) {
+            var o = list[i++]; tam += o.foto ? o.foto.length : 0; part.push({ col: c, id: o.id, data: o, updated_at: now });
+          }
           var r = await fetch(base() + '?on_conflict=col,id', {
             method: 'POST', headers: headers({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify(part)
           });
@@ -455,6 +466,77 @@ function imprimirNavegador(texto) {
   document.body.appendChild(pa); pa.textContent = texto;
   try { window.print(); } catch (e) { mostrarTexto('Não consegui abrir a impressão. Copie o cupom:', texto); }
 }
+/* ---------- Fotos de produto (loja: cadastro; cliente: catálogo) ----------
+   Foto.reduzir(file) → data URL JPEG, lado maior ≤ 400 px, qualidade ~0,7, até ~40 KB.
+   Foto.mini(prod) → miniatura (img preguiçosa) ou ícone quando não tem foto.
+   Foto.lazy(raiz, achar) → só carrega as imagens que aparecem na tela.
+   Foto.ampliar(src, titulo) → mostra a foto grande dentro da página. */
+var Foto = {
+  MAX: 400, Q: 0.7, KB: 40,
+  bytes: function (d) { var i = String(d || '').indexOf(','); return i < 0 ? 0 : Math.floor((d.length - i - 1) * 3 / 4); },
+  /* pode ser trocado nos testes */
+  carregar: function (file) {
+    return new Promise(function (res, rej) {
+      var rd = new FileReader();
+      rd.onerror = function () { rej(new Error('Não consegui ler a foto.')); };
+      rd.onload = function () {
+        var img = new Image();
+        img.onload = function () { res(img); };
+        img.onerror = function () { rej(new Error('Imagem inválida.')); };
+        img.src = rd.result;
+      };
+      rd.readAsDataURL(file);
+    });
+  },
+  desenhar: function (img, max, q) {
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    var k = Math.min(1, max / Math.max(w, h, 1)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+    var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', q);
+  },
+  reduzir: function (file) {
+    if (!file) return Promise.reject(new Error('Nenhuma foto escolhida.'));
+    if (file.type && !/^image\//.test(file.type)) return Promise.reject(new Error('Escolha um arquivo de imagem.'));
+    return Foto.carregar(file).then(function (img) {
+      var max = Foto.MAX, q = Foto.Q, d = Foto.desenhar(img, max, q), n = 0;
+      while (Foto.bytes(d) > Foto.KB * 1024 && n++ < 6) {
+        if (q > 0.45) q -= 0.1; else max = Math.round(max * 0.85);
+        d = Foto.desenhar(img, max, q);
+      }
+      if (!/^data:image\//.test(d)) throw new Error('Não consegui converter a foto.');
+      return d;
+    });
+  },
+  mini: function (x, tam) {
+    tam = tam || 48;
+    var st = 'width:' + tam + 'px;height:' + tam + 'px;flex:0 0 ' + tam + 'px';
+    if (x && x.foto) return '<img class="pfoto" data-pid="' + U.esc(x.id) + '" alt="" style="' + st + '" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">';
+    return '<span class="pfoto ph" style="' + st + ';font-size:' + Math.round(tam * 0.45) + 'px" aria-label="sem foto">📦</span>';
+  },
+  lazy: function (raiz, achar) {
+    raiz = raiz || document;
+    var imgs = [].slice.call(raiz.querySelectorAll('img.pfoto[data-pid]:not([data-ok])'));
+    function pos(im) { var p = achar(im.getAttribute('data-pid')); if (p && p.foto) im.src = p.foto; im.setAttribute('data-ok', '1'); }
+    if (!imgs.length) return;
+    if (typeof IntersectionObserver === 'undefined') { imgs.forEach(pos); return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); pos(e.target); } });
+    }, { rootMargin: '300px' });
+    imgs.forEach(function (im) { io.observe(im); });
+  },
+  ampliar: function (src, titulo) {
+    if (!src) return;
+    var o = document.createElement('div'); o.id = 'dlg'; o.className = 'fotogrande';
+    o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:56;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;cursor:zoom-out';
+    o.innerHTML = '<img alt="" style="max-width:100%;max-height:80vh;border-radius:12px;background:#fff">' +
+      (titulo ? '<p style="color:#fff;margin:12px 0 0;text-align:center;font-weight:600">' + U.esc(titulo) + '</p>' : '') +
+      '<button class="s" style="margin-top:12px;max-width:200px">Fechar</button>';
+    o.querySelector('img').src = src;
+    o.onclick = function () { if (o.parentNode) o.parentNode.removeChild(o); };
+    document.body.appendChild(o);
+  }
+};
 </script>
 <script>/* PIX "copia e cola" estático (BR Code / EMV MPM do Banco Central) com CRC16-CCITT (0x1021, início 0xFFFF). */
 (function (root) {
@@ -678,7 +760,7 @@ pako/dist/pako.esm.mjs:
   (*! pako 2.2.0 https://github.com/nodeca/pako @license (MIT AND Zlib) *)
 */
 </script>
-<script>/* Entregas App — app da LOJA (v1.4). O cliente compra pela página web da loja (link em "Meu link").
+<script>/* Entregas App — app da LOJA (v1.5: fotos dos produtos). O cliente compra pela página web da loja (link em "Meu link").
    O mesmo código vira a versão para PC (web-loja/index.html), sem a ponte Android. */
 var S = { stack: [] };
 var A = {};
@@ -934,25 +1016,59 @@ V.lojaProdutos = function (p) {
   var h = '<div class="row" style="flex-wrap:wrap"><button class="s p" onclick="go(\'lojaProd\',{})">+ Novo produto</button><button class="s" onclick="go(\'lojaImportar\')">📥 Importar PDV</button><button class="s" onclick="go(\'lojaEstoque\')">📊 Estoque</button></div><input style="margin-top:10px" type="search" placeholder="Buscar por nome ou código" value="' + E(p.q || '') + '" onchange="go(\'lojaProdutos\',{q:this.value},true)">' +
     '<p class="mu sm">' + all.length + ' produtos cadastrados</p><div class="card">';
   ps.slice(0, 300).forEach(function (x) {
-    h += '<div class="prod" onclick="go(\'lojaProd\',{id:\'' + x.id + '\'})"><div><div>' + E(x.nome) + (x.ativo === false ? ' <span class="tag g">oculto</span>' : '') + '</div><div class="mu sm">' + E(x.codigo || 's/ código') + ' · estoque ' + x.estoque + '</div></div><b>' + U.money(x.preco) + '</b></div>';
+    h += '<div class="prod" onclick="go(\'lojaProd\',{id:\'' + x.id + '\'})"><div class="pinfo">' + Foto.mini(x, 44) + '<div><div>' + E(x.nome) + (x.ativo === false ? ' <span class="tag g">oculto</span>' : '') + '</div><div class="mu sm">' + E(x.codigo || 's/ código') + ' · estoque ' + x.estoque + '</div></div></div><b>' + U.money(x.preco) + '</b></div>';
   });
   if (!ps.length) h += '<p class="mu center">Nenhum produto. Cadastre ou importe do PDV.</p>';
   h += '</div>';
-  page('Produtos', h, { tabs: lojaTabs('lojaProdutos') });
+  page('Produtos', h, { tabs: lojaTabs('lojaProdutos'), after: function () { Foto.lazy(document, function (id) { return DB.get('produtos', id); }); } });
 };
 V.lojaProd = function (p) {
   var x = p.id ? DB.get('produtos', p.id) : { codigo: '', nome: '', preco: '', estoque: '', unidade: 'un', ativo: true };
+  /* foto em edição: guardada por tela (p) para não se perder se a tela redesenhar */
+  if (!S.pf || S.pf.p !== p) S.pf = { p: p, foto: x.foto || '' };
   page(p.id ? 'Editar produto' : 'Novo produto', '<div class="card"><label>Código (barras ou interno do PDV)</label><input id="pc" value="' + E(x.codigo) + '">' +
     '<label>Nome</label><input id="pn" value="' + E(x.nome) + '">' +
     '<div class="row"><div><label>Preço (R$)</label><input id="pp" inputmode="decimal" value="' + (x.preco === '' ? '' : String(x.preco).replace('.', ',')) + '"></div>' +
     '<div><label>Estoque</label><input id="pe" inputmode="decimal" value="' + x.estoque + '"></div><div><label>Unidade</label><input id="pu" value="' + E(x.unidade || 'un') + '"></div></div>' +
     '<label><input type="checkbox" id="pa" style="width:auto" ' + (x.ativo !== false ? 'checked' : '') + '> Mostrar no app</label>' +
+    fotoCampo() +
     '<button class="b" onclick="A.prodSalvar(\'' + (p.id || '') + '\')">Salvar</button>' + (p.id ? '<button class="b b3" onclick="A.prodDel(\'' + p.id + '\')">Excluir</button>' : '') + '</div>');
 };
+/* --- foto do produto: câmera ou galeria, reduzida no aparelho (≤ 400 px, JPEG ~0,7, ≤ 40 KB) --- */
+function fotoPrev() {
+  var f = S.pf && S.pf.foto;
+  return (f ? '<img id="pfimg" class="pfoto" alt="foto do produto" src="' + f + '" style="width:96px;height:96px">' : Foto.mini(null, 96)) +
+    '<div class="mu sm">' + (f ? 'Foto pronta (' + Math.round(Foto.bytes(f) / 1024) + ' KB)' : 'Sem foto') + '</div>';
+}
+function fotoCampo() {
+  return '<label>Foto do produto</label><div class="fotoprev" id="pfprev">' + fotoPrev() + '</div>' +
+    '<input type="file" id="pfcam" accept="image/*" capture="environment" style="display:none" onchange="A.prodFoto(this)">' +
+    '<input type="file" id="pfgal" accept="image/*" style="display:none" onchange="A.prodFoto(this)">' +
+    '<div class="fotobtns"><button type="button" class="s" onclick="$(\'pfcam\').click()">📷 Tirar foto</button><button type="button" class="s" onclick="$(\'pfgal\').click()">🖼️ Escolher da galeria</button>' +
+    '<button type="button" class="s r" id="pfdel" onclick="A.prodFotoTirar()"' + (S.pf && S.pf.foto ? '' : ' style="display:none"') + '>Remover foto</button></div>';
+}
+function fotoAtualizar() {
+  var pv = $('pfprev'); if (pv) pv.innerHTML = fotoPrev();
+  var d = $('pfdel'); if (d) d.style.display = S.pf && S.pf.foto ? '' : 'none';
+}
+A.prodFoto = async function (inp) {
+  var f = inp.files && inp.files[0]; if (!f) return;
+  var pv = $('pfprev'); if (pv) pv.innerHTML = '<span class="mu sm">Preparando a foto…</span>';
+  try { S.pf.foto = await Foto.reduzir(f); S.pf.mudou = true; }
+  catch (e) { toast(e.message || 'Não consegui usar essa foto.'); }
+  try { inp.value = ''; } catch (e) {}
+  fotoAtualizar();
+};
+A.prodFotoTirar = function () { if (S.pf) { S.pf.foto = ''; S.pf.mudou = true; } fotoAtualizar(); };
 A.prodSalvar = async function (id) {
   var l = loja(), x = id ? DB.get('produtos', id) : { lojaId: l.id };
   x.codigo = $('pc').value.trim(); x.nome = $('pn').value.trim(); x.preco = U.num($('pp').value); x.estoque = U.num($('pe').value); x.unidade = $('pu').value.trim() || 'un'; x.ativo = $('pa').checked;
   if (!x.nome || !(x.preco > 0)) return toast('Informe nome e preço.');
+  if (S.pf && S.pf.mudou) {
+    if (S.pf.foto) { x.foto = S.pf.foto; x.fotoManual = true; }
+    else { delete x.foto; delete x.fotoManual; }
+  }
+  S.pf = null;
   await DB.put('produtos', x); toast('Salvo.'); voltar();
 };
 A.prodDel = async function (id) { if (!(await dlg('Excluir este produto?', 'Excluir', true))) return; await DB.del('produtos', id); voltar(); };
@@ -1065,7 +1181,7 @@ V.lojaImportar = function () {
   var l = lojaGuard(); if (!l) return;
   var imp = S.imp, h = '';
   h += '<div class="card"><h3>Importar produtos do PDV</h3><p class="mu sm">Escolha o arquivo do sistema do caixa (PDV): banco do Access (<b>MDB/ACCDB</b>), CSV, Excel (XLSX/XLS), TXT ou XML. O app reconhece código, nome, preço e estoque e cadastra tudo de uma vez.</p>' +
-    '<input type="file" id="arq" accept=".mdb,.accdb,.csv,.txt,.xlsx,.xls,.ods,.xml,*/*" onchange="A.lerArquivo(this)">' +
+    '<input type="file" id="arq" accept=".csv,.txt,.xlsx,.xls,.xml,.mdb,.accdb" onchange="A.lerArquivo(this)">' +
     '<div id="prog" class="sm" style="margin-top:6px"></div>' +
     '<button class="s" style="margin-top:8px" onclick="A.modelo()">Baixar planilha modelo (CSV)</button></div>';
   h += mdbHtml();
@@ -1092,8 +1208,11 @@ function montarImport(imp) {
   });
   return out;
 }
+var IMP_EXT = ['csv', 'txt', 'xlsx', 'xls', 'xml', 'mdb', 'accdb'];
 A.lerArquivo = function (inp) {
   var f = inp.files[0]; if (!f) return;
+  var ex0 = (String(f.name || '').split('.').pop() || '').toLowerCase();
+  if (IMP_EXT.indexOf(ex0) < 0) { try { inp.value = ''; } catch (e) {} return toast('Arquivo não aceito. Use CSV, TXT, Excel (XLSX/XLS), XML ou banco do Access (MDB/ACCDB).'); }
   var rd = new FileReader();
   prog('Lendo o arquivo…');
   rd.onprogress = function (ev) { if (ev.lengthComputable && ev.total > 2e6) prog('Lendo o arquivo… ' + Math.round(ev.loaded * 100 / ev.total) + '%'); };
@@ -1412,6 +1531,7 @@ A.tirarPix = async function () { var l = loja(); delete l.pix; try { await DB.pu
 /* reduz a imagem para no máx. 256 px (fica leve no servidor) */
 A.lerLogo = function (inp) {
   var f = inp.files[0]; if (!f) return;
+  if (f.type && !/^image\//.test(f.type)) { inp.value = ''; return toast('Escolha um arquivo de imagem.'); }
   var rd = new FileReader();
   rd.onload = function () {
     var img = new Image();
